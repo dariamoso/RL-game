@@ -1,0 +1,365 @@
+
+                        <!DOCTYPE html>
+                        <html lang="en">
+                        <head>
+                            <meta charset="UTF-8">
+                            <meta name="viewport" content="width=device-width, initial-scale=1.0">
+							<style>
+								body {
+									background-color: white; /* Ensure the iframe has a white background */
+								}
+
+								
+							</style>
+                        </head>
+                        <body>
+                            <!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no">
+<title>lil Catch — обратная логистика</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%}
+body{
+  font-family:'Segoe UI',system-ui,sans-serif;
+  background:linear-gradient(135deg,#0e7c7b,#5b3a7e 55%,#a5245e);
+  display:flex;justify-content:center;overflow:hidden;
+  -webkit-user-select:none;user-select:none;touch-action:none;
+}
+#wrap{width:100%;max-width:440px;height:100%;display:flex;flex-direction:column;color:#fff}
+header{
+  display:flex;justify-content:space-between;align-items:center;
+  padding:10px 14px;font-size:.95rem;background:rgba(0,0,0,.25);
+}
+header .hud b{font-size:1.15rem;margin-left:2px}
+#lives{letter-spacing:2px}
+#timer{font-variant-numeric:tabular-nums}
+#timer.urgent{color:#ff6b6b;animation:blink .5s step-end infinite}
+@keyframes blink{50%{opacity:.3}}
+#area{position:relative;flex:1;overflow:hidden}
+#area.missed{animation:flash .35s}
+@keyframes flash{0%{box-shadow:inset 0 0 0 60px rgba(255,60,60,.5)}100%{box-shadow:inset 0 0 0 0 transparent}}
+
+/* ===== ТОНКИЙ LIL (30×100) ===== */
+.dev-thin{
+  position:absolute;width:30px;height:100px;border-radius:9px;
+  will-change:transform;
+}
+.dev-thin .cap{
+  position:absolute;top:4px;left:6px;right:6px;height:26px;
+  border-radius:6px;background:rgba(255,255,255,.14);
+  border-bottom:1px solid rgba(0,0,0,.35);
+}
+.dev-thin .panel{
+  position:absolute;top:42px;left:50%;transform:translateX(-50%);
+  width:13px;height:46px;border-radius:7px;background:rgba(10,10,12,.8);
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;
+}
+.dev-thin .led{width:3px;height:18px;border-radius:2px;background:#cfe3ff;box-shadow:0 0 4px #cfe3ff}
+.dev-thin .btn{width:4px;height:8px;border-radius:2px;background:#dfe6ee}
+.dev-thin .strip{
+  position:absolute;bottom:8px;left:50%;transform:translateX(-50%);
+  width:3px;height:10px;border-radius:2px;background:#ffb74d;box-shadow:0 0 5px #ffb74d;
+}
+
+/* ===== ШИРОКИЙ DUOS (44×105) ===== */
+.dev-duos{
+  position:absolute;width:44px;height:105px;border-radius:18px;
+  will-change:transform;
+}
+.dev-duos .wave{
+  position:absolute;top:12%;left:46%;width:3px;height:76%;
+  background:linear-gradient(180deg,rgba(200,200,210,.9),rgba(255,255,255,.5),rgba(180,180,190,.9));
+  border-radius:50%;transform:rotate(1.5deg);
+  box-shadow:0 0 3px rgba(255,255,255,.3);
+}
+.dev-duos .top-btn{
+  position:absolute;top:14px;right:10px;width:10px;height:10px;
+  border-radius:50%;background:rgba(255,255,255,.15);border:1px solid rgba(255,255,255,.2);
+}
+.dev-duos .mid-dot{
+  position:absolute;top:48%;right:10px;width:7px;height:7px;
+  border-radius:50%;background:rgba(255,255,255,.2);border:1px solid rgba(255,255,255,.15);
+}
+.dev-duos .bottom-mark{
+  position:absolute;bottom:10px;left:8px;width:6px;height:10px;
+  border-radius:2px;background:rgba(255,255,255,.25);
+}
+
+/* --- цвета --- */
+.c-black{background:linear-gradient(90deg,#4a4a50,#0b0b0d 45%,#2b2b30);box-shadow:0 0 8px rgba(0,0,0,.5)}
+.c-silver{background:linear-gradient(90deg,#f2f2f4,#94949c 45%,#d4d4da);box-shadow:0 0 8px rgba(0,0,0,.4)}
+.c-teal{background:linear-gradient(90deg,#2b8f8f,#0a3b3b 45%,#1a6060);box-shadow:0 0 8px rgba(0,0,0,.4)}
+.c-magenta{background:linear-gradient(90deg,#cf4b88,#671c46 45%,#a93a71);box-shadow:0 0 8px rgba(0,0,0,.4)}
+.c-duos-silver{background:linear-gradient(135deg,#c8cdd4 0%,#8a9199 40%,#b0b5bc 70%,#d0d4da 100%);box-shadow:0 2px 10px rgba(0,0,0,.35)}
+.c-duos-bronze{background:linear-gradient(135deg,#a0674a 0%,#6b3d2a 40%,#8a5540 70%,#b87858 100%);box-shadow:0 2px 10px rgba(0,0,0,.35)}
+.c-duos-olive{background:linear-gradient(135deg,#5a6b52 0%,#3a4a35 40%,#4e5e48 70%,#6a7a62 100%);box-shadow:0 2px 10px rgba(0,0,0,.35)}
+.c-duos-black{background:linear-gradient(135deg,#3a3a40 0%,#1a1a1e 40%,#2e2e34 70%,#44444a 100%);box-shadow:0 2px 10px rgba(0,0,0,.4)}
+.c-gold{
+  background:linear-gradient(135deg,#ffe082,#c9962b 45%,#ffca6b)!important;
+  box-shadow:0 0 14px rgba(255,200,80,.8)!important;
+  animation:glow .8s ease-in-out infinite alternate;
+}
+@keyframes glow{from{box-shadow:0 0 8px rgba(255,200,80,.5)}to{box-shadow:0 0 22px rgba(255,200,80,.95)}}
+
+/* ===== КОРЗИНКА ===== */
+#basket{
+  position:absolute;bottom:8px;width:104px;height:52px;z-index:3;
+  background:linear-gradient(180deg,#3f5548,#243529 60%,#1a281f);
+  border-radius:8px 8px 12px 12px;
+  border:2px solid rgba(255,255,255,.25);
+  box-shadow:0 6px 14px rgba(0,0,0,.45);
+  will-change:transform;
+}
+#basket::before{
+  content:'';position:absolute;top:-4px;left:6px;right:6px;height:10px;
+  background:#0d1510;border-radius:5px;
+}
+#basket .label{
+  position:absolute;top:16px;left:0;right:0;text-align:center;
+  font-size:.55rem;letter-spacing:.5px;color:#8fd6a4;font-weight:700;
+}
+
+/* ===== ОВЕРЛЕИ ===== */
+.overlay{
+  position:absolute;inset:0;z-index:10;background:rgba(10,8,20,.82);
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  text-align:center;padding:20px;
+}
+.overlay h2{font-size:1.6rem;margin-bottom:8px}
+.overlay p{font-size:.88rem;opacity:.85;margin-bottom:6px;line-height:1.5}
+.overlay .big{font-size:2.4rem;margin:8px 0}
+.overlay button{
+  margin-top:16px;padding:12px 34px;font-size:1.05rem;font-weight:700;
+  color:#0d1510;background:#8fd6a4;border:none;border-radius:99px;cursor:pointer;
+  box-shadow:0 4px 14px rgba(143,214,164,.4);
+}
+.overlay button:active{transform:scale(.95)}
+.hidden{display:none}
+
+.pop{
+  position:absolute;z-index:4;font-weight:800;font-size:1rem;
+  pointer-events:none;animation:poprise .8s ease-out forwards;
+}
+@keyframes poprise{0%{transform:translateY(0);opacity:1}100%{transform:translateY(-60px);opacity:0}}
+</style>
+</head>
+<body>
+<div id="wrap">
+  <header>
+    <div class="hud">📦<b id="score">0</b></div>
+    <div class="hud">🔥x<b id="combo">1</b></div>
+    <div class="hud">⏱ <b id="timer">60</b></div>
+    <div class="hud">🏆<b id="best">0</b></div>
+    <div class="hud" id="lives">❤️❤️❤️</div>
+  </header>
+
+  <div id="area">
+    <div id="basket"><div class="label">♻ REVERSE LOGISTICS</div></div>
+
+    <div class="overlay" id="startOv">
+      <h2>🚚 lil Catch</h2>
+      <p>Смена: <b>60 секунд</b>. Ловите устройства<br>в контейнер обратной логистики.</p>
+      <p>🔵 lil = +10 · 🟤 duos = +15<br>🥇 золотая партия = ×5 · 3 промаха = конец</p>
+      <p>← → / мышь / палец</p>
+      <button id="startBtn">Начать смену</button>
+    </div>
+
+    <div class="overlay hidden" id="overOv">
+      <h2 id="overTitle">📭 Смена окончена</h2>
+      <div class="big" id="finalScore">0</div>
+      <p id="finalMsg"></p>
+      <button id="restartBtn">Новая смена</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const GAME_TIME = 60;
+const THIN_COLORS = ['c-black','c-silver','c-teal','c-magenta'];
+const DUOS_COLORS = ['c-duos-silver','c-duos-bronze','c-duos-olive','c-duos-black'];
+const BASKET_W = 104;
+const area = document.getElementById('area');
+const basket = document.getElementById('basket');
+const $ = id => document.getElementById(id);
+
+let best = 0;
+try{ best = +localStorage.getItem('lilcatch_best') || 0; }catch(e){}
+$('best').textContent = best;
+
+const S = {running:false, score:0, lives:3, combo:0, lastCatch:0,
+           items:[], bx:0, spawnAcc:0, keys:{}, timeLeft:GAME_TIME};
+let lastT = 0;
+
+function makeDeviceEl(type, gold){
+  const el = document.createElement('div');
+  let cls, w, h;
+  if(type === 'duos'){
+    cls = 'dev-duos ' + (gold ? 'c-gold' : DUOS_COLORS[Math.floor(Math.random()*DUOS_COLORS.length)]);
+    w=44; h=105;
+    el.innerHTML='<div class="wave"></div><div class="top-btn"></div><div class="mid-dot"></div><div class="bottom-mark"></div>';
+  } else {
+    cls = 'dev-thin ' + (gold ? 'c-gold' : THIN_COLORS[Math.floor(Math.random()*THIN_COLORS.length)]);
+    w=30; h=100;
+    el.innerHTML='<div class="cap"></div><div class="panel"><div class="led"></div><div class="btn"></div></div><div class="strip"></div>';
+  }
+  el.className = cls;
+  el.style.width=w+'px'; el.style.height=h+'px';
+  return {el, w, h};
+}
+
+function spawn(){
+  const isDuos = Math.random()<.35;
+  const gold   = Math.random()<.08;
+  const {el,w,h} = makeDeviceEl(isDuos?'duos':'thin', gold);
+  area.appendChild(el);
+  const margin=w/2+6;
+  const x=margin+Math.random()*(area.clientWidth-margin*2);
+  S.items.push({el,w,h,x,y:-h,
+    vy:180+Math.min(340,S.score*2)+Math.random()*50,
+    rot:Math.random()*36-18,vr:(Math.random()<.5?-1:1)*(18+Math.random()*35),
+    passed:false,gold,type:isDuos?'duos':'thin'});
+}
+
+function popText(x,y,txt,color){
+  const p=document.createElement('div');
+  p.className='pop';p.textContent=txt;p.style.color=color;
+  p.style.left=(x-20)+'px';p.style.top=(y-20)+'px';
+  area.appendChild(p);setTimeout(()=>p.remove(),850);
+}
+
+let audioCtx=null;
+function beep(f,dur=.12){
+  try{
+    audioCtx=audioCtx||new(window.AudioContext||window.webkitAudioContext)();
+    const o=audioCtx.createOscillator(),g=audioCtx.createGain();
+    o.type='sine';o.frequency.value=f;
+    g.gain.setValueAtTime(.08,audioCtx.currentTime);
+    g.gain.exponentialRampToValueAtTime(.001,audioCtx.currentTime+dur);
+    o.connect(g);g.connect(audioCtx.destination);
+    o.start();o.stop(audioCtx.currentTime+dur+.05);
+  }catch(e){}
+}
+
+function catchItem(it){
+  const now=performance.now();
+  S.combo=(now-S.lastCatch<1300)?S.combo+1:1;
+  S.lastCatch=now;
+  let pts=it.type==='duos'?15:10;
+  if(it.gold)pts*=5;
+  if(S.combo>=3)pts+=S.combo*2;
+  S.score+=pts;
+  const label=it.type==='duos'?'duos':'lil';
+  popText(it.x,area.clientHeight-80,
+    (it.gold?`🥇+${pts}`:`+${pts}`)+` ${label}`+(S.combo>=3?` 🔥x${S.combo}`:''),
+    it.gold?'#ffd36b':'#8fd6a4');
+  beep(it.gold?880:(it.type==='duos'?620:520));
+  it.el.remove();renderHud();
+}
+
+function missItem(it){
+  S.lives--;S.combo=0;
+  beep(160,.25);
+  area.classList.remove('missed');void area.offsetWidth;
+  area.classList.add('missed');
+  it.el.remove();renderHud();
+  if(S.lives<=0)gameOver('lives');
+}
+
+function gameOver(reason){
+  S.running=false;
+  S.items.forEach(it=>it.el.remove());S.items=[];
+  const isNew = S.score>best;
+  if(isNew){best=S.score;try{localStorage.setItem('lilcatch_best',best);}catch(e){}}
+  $('best').textContent=best;
+  $('overTitle').textContent = reason==='time' ? '⏰ Время вышло!' : '📭 Смена окончена';
+  $('finalScore').textContent=S.score+' очков';
+  $('finalMsg').textContent=isNew&&S.score>0?'🏆 Новый рекорд смены!':
+    reason==='time'?'Смена отработана! Отличная работа!':'Теперь ты — часть Обратной логистики! ❤️ Поделись результатом в чате';
+  $('overOv').classList.remove('hidden');
+}
+
+function renderHud(){
+  $('score').textContent=S.score;
+  $('combo').textContent=Math.max(1,S.combo);
+  $('lives').textContent='❤️'.repeat(S.lives)+'🖤'.repeat(3-S.lives);
+}
+
+function renderTimer(){
+  const s=Math.ceil(S.timeLeft);
+  $('timer').textContent=s;
+  $('timer').classList.toggle('urgent',s<=10);
+}
+
+function reset(){
+  S.score=0;S.lives=3;S.combo=0;S.lastCatch=0;S.spawnAcc=0;
+  S.timeLeft=GAME_TIME;
+  S.items.forEach(it=>it.el.remove());S.items=[];
+  S.bx=area.clientWidth/2-BASKET_W/2;
+  renderHud();renderTimer();
+}
+
+function tick(t){
+  requestAnimationFrame(tick);
+  if(!S.running)return;
+  const dt=Math.min((t-lastT)/1000,.05);lastT=t;
+
+  S.timeLeft-=dt;
+  if(S.timeLeft<=0){S.timeLeft=0;renderTimer();gameOver('time');return;}
+  renderTimer();
+
+  const dir=(S.keys['ArrowRight']||S.keys['d']?1:0)-(S.keys['ArrowLeft']||S.keys['a']?1:0);
+  if(dir)S.bx=Math.max(0,Math.min(area.clientWidth-BASKET_W,S.bx+dir*620*dt));
+  basket.style.transform=`translateX(${S.bx}px)`;
+
+  S.spawnAcc+=dt*1000;
+  const every=Math.max(400,1000-S.score*3);
+  if(S.spawnAcc>=every){S.spawnAcc=0;spawn();}
+
+  const catchLine=area.clientHeight-52-12;
+  for(let i=S.items.length-1;i>=0;i--){
+    const it=S.items[i];
+    it.y+=it.vy*dt;it.rot+=it.vr*dt;
+    it.el.style.transform=`translate(${it.x-it.w/2}px,${it.y-it.h/2}px) rotate(${it.rot}deg)`;
+    if(!it.passed&&it.y>=catchLine){
+      it.passed=true;
+      if(Math.abs(it.x-(S.bx+BASKET_W/2))<(BASKET_W/2+it.w/2)*.75){
+        catchItem(it);S.items.splice(i,1);continue;
+      }
+    }
+    if(it.y-it.h/2>area.clientHeight){S.items.splice(i,1);missItem(it);}
+  }
+}
+
+window.addEventListener('keydown',e=>{S.keys[e.key]=true;if(e.key.startsWith('Arrow'))e.preventDefault();});
+window.addEventListener('keyup',e=>S.keys[e.key]=false);
+function pointTo(cx){
+  const r=area.getBoundingClientRect();
+  S.bx=Math.max(0,Math.min(r.width-BASKET_W,cx-r.left-BASKET_W/2));
+}
+area.addEventListener('mousemove',e=>{if(S.running)pointTo(e.clientX);});
+area.addEventListener('touchmove',e=>{e.preventDefault();if(S.running)pointTo(e.touches[0].clientX);},{passive:false});
+area.addEventListener('touchstart',e=>{if(S.running)pointTo(e.touches[0].clientX);});
+
+function start(){
+  $('startOv').classList.add('hidden');
+  $('overOv').classList.add('hidden');
+  reset();S.running=true;lastT=performance.now();
+}
+$('startBtn').onclick=start;
+$('restartBtn').onclick=start;
+
+reset();
+requestAnimationFrame(tick);
+</script>
+</body>
+</html>
+
+							<script>
+                            	
+							</script>
+                        </body>
+                        </html>
+                    
